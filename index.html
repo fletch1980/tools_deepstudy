@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Deep Study — Bible Study Hub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0a0a1a; font-family: system-ui, sans-serif; min-height: 100vh; padding: 20px 16px 60px; color: white; }
+
+    .back-btn { display: inline-flex; align-items: center; gap: 6px; color: #84cc16; font-size: 13px; text-decoration: none; margin-bottom: 20px; }
+    .back-btn:hover { color: white; }
+
+    .header { text-align: center; margin-bottom: 24px; }
+    .header .icon { font-size: 40px; margin-bottom: 8px; }
+    .header h1 { font-size: 22px; font-weight: 900; }
+    .header p { font-size: 13px; color: #9ca3af; margin-top: 4px; }
+
+    /* Passage selector */
+    .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .card-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #84cc16; margin-bottom: 12px; }
+
+    .passage-row { display: flex; gap: 10px; }
+    select, input[type=number], input[type=text] { background: rgba(10,10,26,0.8); border: 1px solid rgba(132,204,22,0.4); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: white; font-family: system-ui, sans-serif; outline: none; }
+    select:focus, input:focus { border-color: #84cc16; }
+    select { flex: 1; }
+    input[type=number] { width: 80px; }
+
+    /* Methods */
+    .methods-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .method-btn { background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px; cursor: pointer; transition: all 0.2s; text-align: left; color: white; }
+    .method-btn:hover { background: rgba(132,204,22,0.1); border-color: #84cc1655; }
+    .method-btn.active { background: rgba(132,204,22,0.15); border-color: #84cc16; }
+    .method-icon { font-size: 20px; margin-bottom: 4px; }
+    .method-name { font-size: 13px; font-weight: 700; }
+    .method-steps { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .step { display: flex; gap: 10px; align-items: flex-start; }
+    .step-num { width: 22px; height: 22px; border-radius: 50%; background: #4d7c0f; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; margin-top: 1px; }
+    .step-text { font-size: 13px; color: #d9f99d; line-height: 1.5; }
+
+    /* Notes */
+    textarea { width: 100%; background: rgba(10,10,26,0.8); border: 1px solid rgba(132,204,22,0.4); border-radius: 10px; padding: 12px; font-size: 13px; color: white; font-family: system-ui, sans-serif; resize: none; outline: none; }
+    textarea:focus { border-color: #84cc16; }
+    .save-btn { width: 100%; margin-top: 8px; padding: 11px; background: #4d7c0f; border: none; border-radius: 10px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .save-btn:hover { background: #84cc16; color: #0a0a1a; }
+
+    .note-entry { background: rgba(132,204,22,0.08); border: 1px solid rgba(132,204,22,0.2); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
+    .note-passage { font-size: 10px; font-weight: 700; color: #84cc16; margin-bottom: 4px; }
+    .note-text { font-size: 13px; color: rgba(255,255,255,0.9); line-height: 1.6; }
+    .note-meta { font-size: 10px; color: #6b7280; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .note-delete { background: none; border: none; color: #ef4444; font-size: 14px; cursor: pointer; padding: 0; }
+    .confirm-delete { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; padding: 8px 10px; margin-top: 6px; display: flex; align-items: center; gap: 8px; }
+    .confirm-delete span { font-size: 12px; color: #fca5a5; flex: 1; }
+    .confirm-yes { background: #ef4444; border: none; border-radius: 6px; color: white; font-size: 11px; font-weight: 700; padding: 4px 10px; cursor: pointer; }
+    .confirm-no  { background: rgba(255,255,255,0.08); border: none; border-radius: 6px; color: #9ca3af; font-size: 11px; padding: 4px 10px; cursor: pointer; }
+
+    /* AI */
+    .ai-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .ai-btn { padding: 6px 14px; background: #4d7c0f; border: none; border-radius: 20px; color: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .ai-btn:hover { background: #84cc16; color: #0a0a1a; }
+    .ai-btn:disabled { opacity: 0.5; cursor: default; }
+    .ai-result { font-size: 13px; color: #d9f99d; line-height: 1.7; margin-top: 10px; }
+    .ai-placeholder { font-size: 13px; color: #4b5563; font-style: italic; }
+
+    /* Notes history btn */
+    .history-btn { width: 100%; margin-bottom: 14px; padding: 12px 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: white; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .history-btn:hover { background: rgba(132,204,22,0.1); border-color: #84cc1655; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .history-entry { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+    .history-passage { font-size: 11px; color: #84cc16; font-weight: 700; margin-bottom: 4px; }
+    .history-note-text { font-size: 13px; color: rgba(255,255,255,0.88); line-height: 1.6; }
+    .history-note-date { font-size: 10px; color: #6b7280; margin-top: 4px; display: flex; justify-content: space-between; }
+
+    .empty-state { text-align: center; color: #4b5563; padding: 40px 0; font-size: 13px; }
+    .empty-state .e-icon { font-size: 36px; margin-bottom: 10px; }
+
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #4d7c0f; color: white; padding: 10px 22px; border-radius: 20px; font-size: 14px; font-weight: 700; z-index: 99; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<!-- STUDY VIEW -->
+<div id="viewStudy" class="view active">
+  <a class="back-btn" href="../index.html">← Bible Study Hub</a>
+  <div class="header">
+    <div class="icon">🔍</div>
+    <h1>Deep Study</h1>
+    <p>Study any passage with a proven method</p>
+  </div>
+
+  <button class="history-btn" onclick="showHistory()">
+    <span>📝 Notes History</span>
+    <span id="notesCount" style="font-size:11px;color:#6b7280;">0 notes ›</span>
+  </button>
+
+  <!-- Passage -->
+  <div class="card">
+    <div class="card-label">📖 Select Passage</div>
+    <div class="passage-row">
+      <select id="bookSelect"></select>
+      <input type="number" id="chapterInput" min="1" max="150" value="1" placeholder="Ch."/>
+    </div>
+  </div>
+
+  <!-- Method -->
+  <div class="card">
+    <div class="card-label">🧠 Study Method</div>
+    <div class="methods-grid" id="methodsGrid"></div>
+    <div id="methodSteps"></div>
+  </div>
+
+  <!-- Notes -->
+  <div class="card">
+    <div class="card-label">✍️ My Notes</div>
+    <div id="notesList"></div>
+    <textarea id="noteInput" rows="4" placeholder="Write your observations, questions, and insights..."></textarea>
+    <button class="save-btn" onclick="saveNote()">Save Note</button>
+  </div>
+
+  <!-- AI -->
+  <div class="card">
+    <div class="ai-header">
+      <div class="card-label" style="margin-bottom:0;">✨ AI Insight</div>
+      <button class="ai-btn" id="aiBtn" onclick="getInsight()">Get Insight</button>
+    </div>
+    <div id="aiResult"><div class="ai-placeholder">Tap "Get Insight" for historical context, cross-references & application.</div></div>
+  </div>
+
+  <!-- Log to calendar -->
+  <div class="card" style="text-align:center;">
+    <div class="card-label" style="text-align:center;">📅 Log to Calendar</div>
+    <p style="font-size:12px;color:#9ca3af;margin-bottom:12px;">Mark today as a Deep Study day on the homepage calendar.</p>
+    <button onclick="logToCalendar()" style="padding:10px 24px;background:#4d7c0f;border:none;border-radius:10px;color:white;font-size:13px;font-weight:700;cursor:pointer;">Log Today ✓</button>
+  </div>
+</div>
+
+<!-- HISTORY VIEW -->
+<div id="viewHistory" class="view">
+  <a class="back-btn" href="#" onclick="showStudy();return false;">← Deep Study</a>
+  <h2 style="font-size:18px;font-weight:900;margin-bottom:4px;">📝 Notes History</h2>
+  <p style="font-size:12px;color:#6b7280;margin-bottom:18px;" id="historySubtitle"></p>
+  <div id="historyList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var STORAGE_KEY = 'deep-study-v1';
+  var CAL_KEY = 'bsh-calendar-v1';
+  var confirmingDelete = null;
+  var activeMethod = null;
+
+  var BOOKS = ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
+
+  var METHODS = [
+    { id:"soap",     icon:"🧼", name:"SOAP",          steps:["Scripture — Write out the passage","Observation — What do you notice?","Application — How does this apply to your life?","Prayer — Respond to God in prayer"] },
+    { id:"inductive",icon:"🔍", name:"Inductive",     steps:["Observation — What does it say?","Interpretation — What does it mean?","Application — How do I respond?"] },
+    { id:"lectio",   icon:"📖", name:"Lectio Divina", steps:["Lectio — Read slowly & attentively","Meditatio — Meditate on a word or phrase","Oratio — Pray the passage back to God","Contemplatio — Rest silently in God's presence"] },
+    { id:"swedish",  icon:"🕯️",name:"Swedish",       steps:["? — A question the passage raises","↑ — Something that points to God","→ — Something that applies to your life","💡 — A new insight you gained"] },
+  ];
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+
+  // Populate books
+  var sel = document.getElementById('bookSelect');
+  BOOKS.forEach(function(b) {
+    var o = document.createElement('option');
+    o.value = b; o.textContent = b;
+    sel.appendChild(o);
+  });
+
+  // Render methods
+  var grid = document.getElementById('methodsGrid');
+  METHODS.forEach(function(m) {
+    var btn = document.createElement('button');
+    btn.className = 'method-btn';
+    btn.id = 'method-' + m.id;
+    btn.onclick = function() { selectMethod(m.id); };
+    btn.innerHTML = '<div class="method-icon">' + m.icon + '</div><div class="method-name">' + m.name + '</div>';
+    grid.appendChild(btn);
+  });
+
+  renderNotes();
+  updateNotesCount();
+
+  // ── Methods ───────────────────────────────────────────────────────────────
+
+  function selectMethod(id) {
+    activeMethod = activeMethod === id ? null : id;
+    METHODS.forEach(function(m) {
+      var btn = document.getElementById('method-' + m.id);
+      btn.classList.toggle('active', m.id === activeMethod);
+    });
+    var stepsEl = document.getElementById('methodSteps');
+    if (!activeMethod) { stepsEl.innerHTML = ''; return; }
+    var m = METHODS.find(function(x) { return x.id === activeMethod; });
+    stepsEl.innerHTML = '<div class="method-steps">' + m.steps.map(function(s, i) {
+      return '<div class="step"><div class="step-num">' + (i+1) + '</div><div class="step-text">' + s + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  // ── Storage ───────────────────────────────────────────────────────────────
+
+  function getData() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e) { return []; }
+  }
+  function saveData(d) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch(e) {}
+  }
+
+  function getPassageKey() {
+    return document.getElementById('bookSelect').value + ' ' + document.getElementById('chapterInput').value;
+  }
+
+  // ── Notes ─────────────────────────────────────────────────────────────────
+
+  function renderNotes() {
+    var data = getData();
+    var passage = getPassageKey();
+    var passageNotes = data.filter(function(n) { return n.passage === passage; });
+    var html = '';
+    passageNotes.forEach(function(n) {
+      var globalIdx = data.indexOf(n);
+      html += '<div class="note-entry">'
+        + '<div class="note-text">' + escHtml(n.text) + '</div>'
+        + '<div class="note-meta"><span>' + n.date + '</span>'
+        + '<button class="note-delete" onclick="askDelete(' + globalIdx + ')">🗑</button></div>'
+        + (confirmingDelete === globalIdx
+          ? '<div class="confirm-delete"><span>Delete this note?</span>'
+            + '<button class="confirm-yes" onclick="doDelete(' + globalIdx + ')">Delete</button>'
+            + '<button class="confirm-no" onclick="cancelDelete()">Cancel</button></div>'
+          : '')
+        + '</div>';
+    });
+    document.getElementById('notesList').innerHTML = html;
+  }
+
+  function saveNote() {
+    var text = document.getElementById('noteInput').value.trim();
+    if (!text) return;
+    var data = getData();
+    data.unshift({ passage: getPassageKey(), text: text, date: new Date().toLocaleString(), method: activeMethod || null });
+    saveData(data);
+    document.getElementById('noteInput').value = '';
+    confirmingDelete = null;
+    renderNotes();
+    updateNotesCount();
+    showToast('Note saved ✓');
+  }
+
+  function askDelete(i)   { confirmingDelete = i; renderNotes(); }
+  function cancelDelete() { confirmingDelete = null; renderNotes(); }
+  function doDelete(i) {
+    var data = getData();
+    data.splice(i, 1);
+    saveData(data);
+    confirmingDelete = null;
+    renderNotes();
+    updateNotesCount();
+  }
+
+  function updateNotesCount() {
+    var count = getData().length;
+    document.getElementById('notesCount').textContent = count + ' note' + (count !== 1 ? 's' : '') + ' \u203a';
+  }
+
+  // Re-render notes when passage changes
+  document.getElementById('bookSelect').addEventListener('change', function() {
+    confirmingDelete = null;
+    renderNotes();
+    document.getElementById('aiResult').innerHTML = '<div class="ai-placeholder">Tap "Get Insight" for historical context, cross-references & application.</div>';
+    var btn = document.getElementById('aiBtn');
+    btn.style.display = 'inline-block'; btn.disabled = false; btn.textContent = 'Get Insight';
+  });
+  document.getElementById('chapterInput').addEventListener('change', function() {
+    confirmingDelete = null;
+    renderNotes();
+    document.getElementById('aiResult').innerHTML = '<div class="ai-placeholder">Tap "Get Insight" for historical context, cross-references & application.</div>';
+    var btn = document.getElementById('aiBtn');
+    btn.style.display = 'inline-block'; btn.disabled = false; btn.textContent = 'Get Insight';
+  });
+
+  // ── History ───────────────────────────────────────────────────────────────
+
+  function showStudy()   { document.getElementById('viewStudy').classList.add('active'); document.getElementById('viewHistory').classList.remove('active'); window.scrollTo(0,0); }
+  function showHistory() { renderHistory(); document.getElementById('viewHistory').classList.add('active'); document.getElementById('viewStudy').classList.remove('active'); window.scrollTo(0,0); }
+
+  function renderHistory() {
+    var data = getData();
+    document.getElementById('historySubtitle').textContent = data.length + ' note' + (data.length !== 1 ? 's' : '') + ' across all passages';
+    if (!data.length) {
+      document.getElementById('historyList').innerHTML = '<div class="empty-state"><div class="e-icon">✍️</div><p>No notes yet.</p><p style="margin-top:6px;">Study a passage and save a note — it will appear here.</p></div>';
+      return;
+    }
+    document.getElementById('historyList').innerHTML = data.map(function(n, i) {
+      return '<div class="history-entry">'
+        + '<div class="history-passage">' + escHtml(n.passage) + (n.method ? ' · ' + n.method.toUpperCase() : '') + '</div>'
+        + '<div class="history-note-text">' + escHtml(n.text) + '</div>'
+        + '<div class="history-note-date"><span>' + n.date + '</span>'
+        + '<button class="note-delete" onclick="deleteFromHistory(' + i + ')">🗑</button></div>'
+        + (confirmingDelete === ('h' + i)
+          ? '<div class="confirm-delete"><span>Delete this note?</span>'
+            + '<button class="confirm-yes" onclick="doDeleteHistory(' + i + ')">Delete</button>'
+            + '<button class="confirm-no" onclick="cancelDelete()">Cancel</button></div>'
+          : '')
+        + '</div>';
+    }).join('');
+  }
+
+  function deleteFromHistory(i) { confirmingDelete = 'h' + i; renderHistory(); }
+  function doDeleteHistory(i) {
+    var data = getData();
+    data.splice(i, 1);
+    saveData(data);
+    confirmingDelete = null;
+    renderHistory();
+    updateNotesCount();
+  }
+
+  // ── AI Insight ────────────────────────────────────────────────────────────
+
+  function getInsight() {
+    var passage = getPassageKey();
+    var method = activeMethod ? METHODS.find(function(m) { return m.id === activeMethod; }) : null;
+    var btn = document.getElementById('aiBtn');
+    btn.disabled = true; btn.textContent = 'Loading...';
+    document.getElementById('aiResult').innerHTML = '<div class="ai-placeholder">Thinking...</div>';
+
+    fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: 'You are a warm Bible teacher. The student is studying ' + passage + (method ? ' using the ' + method.name + ' method' : '') + '. Give 3–4 sentences of deeper insight: a cross-reference to another Scripture, a cultural or historical detail, and one personal application. Rich but accessible.' }]
+      })
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      var text = (d.content && d.content[0] && d.content[0].text) || 'Could not load insight.';
+      document.getElementById('aiResult').innerHTML = '<div class="ai-result">' + escHtml(text) + '</div>';
+      btn.style.display = 'none';
+    })
+    .catch(function() {
+      document.getElementById('aiResult').innerHTML = '<div class="ai-placeholder">Could not load. Please try again.</div>';
+      btn.disabled = false; btn.textContent = 'Try Again';
+    });
+  }
+
+  // ── Calendar ──────────────────────────────────────────────────────────────
+
+  function logToCalendar() {
+    try {
+      var cal = JSON.parse(localStorage.getItem(CAL_KEY) || '{}');
+      var t = new Date();
+      var iso = t.getFullYear() + '-' + (t.getMonth()+1<10?'0':'') + (t.getMonth()+1) + '-' + (t.getDate()<10?'0':'') + t.getDate();
+      if (!cal[iso]) cal[iso] = [];
+      if (cal[iso].indexOf('study') === -1) cal[iso].push('study');
+      localStorage.setItem(CAL_KEY, JSON.stringify(cal));
+      showToast('Logged to calendar ✓');
+    } catch(e) { showToast('Could not log to calendar'); }
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2200);
+  }
+</script>
+</body>
+</html>
