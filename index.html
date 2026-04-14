@@ -1,380 +1,491 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Deep Study — Bible Study Hub</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #0a0a1a; font-family: system-ui, sans-serif; min-height: 100vh; padding: 20px 16px 60px; color: white; }
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Deep Study — Bible Study Hub</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0a0a1a;font-family:system-ui,sans-serif;min-height:100vh;padding:20px 16px 60px;color:white;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;color:#84cc16;font-size:13px;text-decoration:none;margin-bottom:20px;background:none;border:none;cursor:pointer;padding:0;}
+.back-btn:hover{color:white;}
 
-    .back-btn { display: inline-flex; align-items: center; gap: 6px; color: #84cc16; font-size: 13px; text-decoration: none; margin-bottom: 20px; }
-    .back-btn:hover { color: white; }
+/* VIEWS */
+.view{display:none;}
+.view.active{display:block;}
 
-    .header { text-align: center; margin-bottom: 24px; }
-    .header .icon { font-size: 40px; margin-bottom: 8px; }
-    .header h1 { font-size: 22px; font-weight: 900; }
-    .header p { font-size: 13px; color: #9ca3af; margin-top: 4px; }
+/* HEADER */
+.header{text-align:center;margin-bottom:24px;}
+.header .icon{font-size:40px;margin-bottom:8px;}
+.header h1{font-size:22px;font-weight:900;}
+.header p{font-size:13px;color:#9ca3af;margin-top:4px;}
 
-    /* Passage selector */
-    .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .card-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #84cc16; margin-bottom: 12px; }
+/* CARDS */
+.card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;margin-bottom:14px;}
+.card-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#84cc16;margin-bottom:12px;}
 
-    .passage-row { display: flex; gap: 10px; }
-    select, input[type=number], input[type=text] { background: rgba(10,10,26,0.8); border: 1px solid rgba(132,204,22,0.4); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: white; font-family: system-ui, sans-serif; outline: none; }
-    select:focus, input:focus { border-color: #84cc16; }
-    select { flex: 1; }
-    input[type=number] { width: 80px; }
+/* INPUTS */
+select,input[type=number]{background:rgba(10,10,26,0.8);border:1px solid rgba(132,204,22,0.4);border-radius:10px;padding:10px 12px;font-size:13px;color:white;font-family:system-ui,sans-serif;outline:none;}
+select:focus,input:focus{border-color:#84cc16;}
+.passage-row{display:flex;gap:10px;}
+.passage-row select{flex:1;}
+.passage-row input{width:76px;}
 
-    /* Methods */
-    .methods-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .method-btn { background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px; cursor: pointer; transition: all 0.2s; text-align: left; color: white; }
-    .method-btn:hover { background: rgba(132,204,22,0.1); border-color: #84cc1655; }
-    .method-btn.active { background: rgba(132,204,22,0.15); border-color: #84cc16; }
-    .method-icon { font-size: 20px; margin-bottom: 4px; }
-    .method-name { font-size: 13px; font-weight: 700; }
-    .method-steps { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-    .step { display: flex; gap: 10px; align-items: flex-start; }
-    .step-num { width: 22px; height: 22px; border-radius: 50%; background: #4d7c0f; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; margin-top: 1px; }
-    .step-text { font-size: 13px; color: #d9f99d; line-height: 1.5; }
+textarea{width:100%;background:rgba(10,10,26,0.8);border:1px solid rgba(132,204,22,0.3);border-radius:10px;padding:12px;font-size:13px;color:white;font-family:system-ui,sans-serif;resize:none;outline:none;line-height:1.6;}
+textarea:focus{border-color:#84cc16;}
+textarea::placeholder{color:#4b5563;}
 
-    /* Notes */
-    textarea { width: 100%; background: rgba(10,10,26,0.8); border: 1px solid rgba(132,204,22,0.4); border-radius: 10px; padding: 12px; font-size: 13px; color: white; font-family: system-ui, sans-serif; resize: none; outline: none; }
-    textarea:focus { border-color: #84cc16; }
-    .save-btn { width: 100%; margin-top: 8px; padding: 11px; background: #4d7c0f; border: none; border-radius: 10px; color: white; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .save-btn:hover { background: #84cc16; color: #0a0a1a; }
+/* METHOD CARDS */
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.method-card{background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px;cursor:pointer;transition:all 0.2s;text-align:left;color:white;}
+.method-card:hover{background:rgba(132,204,22,0.08);border-color:#84cc1644;}
+.method-card.active{background:rgba(132,204,22,0.12);border-color:#84cc16;}
+.mc-icon{font-size:24px;margin-bottom:6px;}
+.mc-name{font-size:13px;font-weight:800;}
+.mc-desc{font-size:11px;color:#6b7280;margin-top:3px;line-height:1.4;}
 
-    .note-entry { background: rgba(132,204,22,0.08); border: 1px solid rgba(132,204,22,0.2); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
-    .note-passage { font-size: 10px; font-weight: 700; color: #84cc16; margin-bottom: 4px; }
-    .note-text { font-size: 13px; color: rgba(255,255,255,0.9); line-height: 1.6; }
-    .note-meta { font-size: 10px; color: #6b7280; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
-    .note-delete { background: none; border: none; color: #ef4444; font-size: 14px; cursor: pointer; padding: 0; }
-    .confirm-delete { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; padding: 8px 10px; margin-top: 6px; display: flex; align-items: center; gap: 8px; }
-    .confirm-delete span { font-size: 12px; color: #fca5a5; flex: 1; }
-    .confirm-yes { background: #ef4444; border: none; border-radius: 6px; color: white; font-size: 11px; font-weight: 700; padding: 4px 10px; cursor: pointer; }
-    .confirm-no  { background: rgba(255,255,255,0.08); border: none; border-radius: 6px; color: #9ca3af; font-size: 11px; padding: 4px 10px; cursor: pointer; }
+/* START BTN */
+.start-btn{width:100%;padding:14px;background:linear-gradient(135deg,#4d7c0f,#84cc16);border:none;border-radius:12px;color:#0a0a1a;font-size:15px;font-weight:900;cursor:pointer;margin-top:4px;letter-spacing:0.5px;}
+.start-btn:disabled{opacity:0.4;cursor:default;}
 
-    /* AI */
-    .ai-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .ai-btn { padding: 6px 14px; background: #4d7c0f; border: none; border-radius: 20px; color: white; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .ai-btn:hover { background: #84cc16; color: #0a0a1a; }
-    .ai-btn:disabled { opacity: 0.5; cursor: default; }
-    .ai-result { font-size: 13px; color: #d9f99d; line-height: 1.7; margin-top: 10px; }
-    .ai-placeholder { font-size: 13px; color: #4b5563; font-style: italic; }
+/* STUDY SESSION */
+.session-header{background:linear-gradient(135deg,#1a2e05,#2d4a0a);border:1px solid #84cc1633;border-radius:14px;padding:16px;margin-bottom:20px;}
+.session-passage{font-size:20px;font-weight:900;color:#d9f99d;}
+.session-method{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#84cc16;margin-top:4px;}
+.session-progress{margin-top:12px;}
+.progress-label{font-size:11px;color:#6b7280;margin-bottom:6px;display:flex;justify-content:space-between;}
+.progress-bar-bg{background:rgba(255,255,255,0.08);border-radius:20px;height:6px;}
+.progress-bar-fill{height:6px;border-radius:20px;background:linear-gradient(90deg,#4d7c0f,#84cc16);transition:width 0.4s ease;}
 
-    /* Notes history btn */
-    .history-btn { width: 100%; margin-bottom: 14px; padding: 12px 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: white; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-    .history-btn:hover { background: rgba(132,204,22,0.1); border-color: #84cc1655; }
+/* STEP CARD */
+.step-card{background:#12122a;border:1px solid #1e1e40;border-radius:14px;padding:18px;margin-bottom:14px;}
+.step-badge{display:inline-flex;align-items:center;gap:6px;background:#1a2e05;border:1px solid #84cc1633;border-radius:20px;padding:4px 12px;margin-bottom:12px;}
+.step-badge-num{font-size:11px;font-weight:700;color:#84cc16;}
+.step-badge-name{font-size:11px;font-weight:700;color:#d9f99d;}
+.step-title{font-size:17px;font-weight:900;color:white;margin-bottom:8px;}
+.step-desc{font-size:13px;color:#9ca3af;line-height:1.7;margin-bottom:6px;}
+.step-hint{background:rgba(132,204,22,0.06);border-left:3px solid #84cc16;border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:14px;}
+.step-hint-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#84cc16;margin-bottom:4px;}
+.step-hint-text{font-size:12px;color:#d9f99d;line-height:1.6;}
+.step-prompts{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.prompt-item{font-size:12px;color:#6b7280;padding-left:12px;border-left:2px solid #1e1e40;line-height:1.5;}
+.prompt-item::before{content:'→ ';}
+.step-nav{display:flex;gap:8px;margin-top:14px;}
+.btn-prev{flex:0;padding:11px 16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:#9ca3af;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-next{flex:1;padding:11px;background:#4d7c0f;border:none;border-radius:10px;color:white;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-next:hover{background:#84cc16;color:#0a0a1a;}
+.btn-finish{flex:1;padding:11px;background:linear-gradient(135deg,#4d7c0f,#84cc16);border:none;border-radius:10px;color:#0a0a1a;font-size:13px;font-weight:900;cursor:pointer;}
 
-    .view { display: none; }
-    .view.active { display: block; }
+/* REVIEW */
+.review-step{background:#12122a;border:1px solid #1e1e40;border-radius:12px;padding:14px;margin-bottom:10px;}
+.review-step-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#84cc16;margin-bottom:6px;}
+.review-step-text{font-size:13px;color:#e2e8f0;line-height:1.7;white-space:pre-wrap;}
+.review-step-empty{font-size:13px;color:#4b5563;font-style:italic;}
 
-    .history-entry { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
-    .history-passage { font-size: 11px; color: #84cc16; font-weight: 700; margin-bottom: 4px; }
-    .history-note-text { font-size: 13px; color: rgba(255,255,255,0.88); line-height: 1.6; }
-    .history-note-date { font-size: 10px; color: #6b7280; margin-top: 4px; display: flex; justify-content: space-between; }
+/* AI RESPONSE */
+.ai-section{background:linear-gradient(135deg,#0d1f02,#1a2e05);border:1px solid #84cc1633;border-radius:14px;padding:18px;margin-bottom:14px;}
+.ai-section-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#84cc16;margin-bottom:4px;}
+.ai-loading{font-size:13px;color:#6b7280;font-style:italic;}
+.ai-response{font-size:13px;color:#d9f99d;line-height:1.8;}
+.ai-response h3{font-size:13px;font-weight:800;color:#84cc16;margin:14px 0 6px;}
+.ai-response p{margin-bottom:10px;}
+.ai-response p:last-child{margin-bottom:0;}
 
-    .empty-state { text-align: center; color: #4b5563; padding: 40px 0; font-size: 13px; }
-    .empty-state .e-icon { font-size: 36px; margin-bottom: 10px; }
+/* ACTION BTNS */
+.action-row{display:flex;gap:8px;margin-top:4px;}
+.btn-save-study{flex:1;padding:13px;background:linear-gradient(135deg,#4d7c0f,#84cc16);border:none;border-radius:12px;color:#0a0a1a;font-size:14px;font-weight:900;cursor:pointer;}
+.btn-new-study{flex:1;padding:13px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:white;font-size:14px;font-weight:700;cursor:pointer;}
 
-    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #4d7c0f; color: white; padding: 10px 22px; border-radius: 20px; font-size: 14px; font-weight: 700; z-index: 99; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
-    .toast.show { opacity: 1; }
-  </style>
+/* HISTORY */
+.history-entry{background:#12122a;border:1px solid #1e1e40;border-radius:12px;padding:14px;margin-bottom:10px;cursor:pointer;transition:border-color 0.15s;}
+.history-entry:hover{border-color:#84cc1644;}
+.he-passage{font-size:13px;font-weight:800;color:#d9f99d;}
+.he-method{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#84cc16;margin-top:2px;}
+.he-preview{font-size:12px;color:#6b7280;margin-top:6px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.he-date{font-size:10px;color:#374151;margin-top:6px;}
+.he-delete{float:right;background:none;border:none;color:#ef444466;font-size:14px;cursor:pointer;padding:0;}
+.he-delete:hover{color:#ef4444;}
+
+.empty-state{text-align:center;color:#4b5563;padding:40px 0;font-size:13px;}
+.empty-icon{font-size:36px;margin-bottom:10px;}
+
+.hist-btn{width:100%;padding:12px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:white;font-size:13px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.hist-btn:hover{background:rgba(132,204,22,0.08);border-color:#84cc1644;}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#4d7c0f;color:white;padding:10px 22px;border-radius:20px;font-size:14px;font-weight:700;z-index:99;pointer-events:none;opacity:0;transition:opacity 0.2s;}
+.toast.show{opacity:1;}
+</style>
 </head>
 <body>
 
-<!-- STUDY VIEW -->
-<div id="viewStudy" class="view active">
-  <a class="back-btn" href="../index.html">← Bible Study Hub</a>
+<!-- ═══════════════════════════════════════════ HOME ═══ -->
+<div id="vHome" class="view active">
+  <a class="back-btn" href="https://fletch1980.github.io/Bible_study/">← Bible Study Hub</a>
   <div class="header">
     <div class="icon">🔍</div>
     <h1>Deep Study</h1>
     <p>Study any passage with a proven method</p>
   </div>
 
-  <button class="history-btn" onclick="showHistory()">
-    <span>📝 Notes History</span>
-    <span id="notesCount" style="font-size:11px;color:#6b7280;">0 notes ›</span>
+  <button class="hist-btn" onclick="goHistory()">
+    <span>📝 Past Studies</span>
+    <span id="histCount" style="font-size:11px;color:#6b7280;"></span>
   </button>
 
-  <!-- Passage -->
   <div class="card">
-    <div class="card-label">📖 Select Passage</div>
+    <div class="card-label">📖 Choose Your Passage</div>
     <div class="passage-row">
-      <select id="bookSelect"></select>
-      <input type="number" id="chapterInput" min="1" max="150" value="1" placeholder="Ch."/>
+      <select id="bookSel"></select>
+      <input type="number" id="chapIn" min="1" max="150" value="1"/>
     </div>
   </div>
 
-  <!-- Method -->
   <div class="card">
-    <div class="card-label">🧠 Study Method</div>
-    <div class="methods-grid" id="methodsGrid"></div>
-    <div id="methodSteps"></div>
+    <div class="card-label">🧠 Choose Your Method</div>
+    <div class="method-grid" id="methodGrid"></div>
   </div>
 
-  <!-- Notes -->
-  <div class="card">
-    <div class="card-label">✍️ My Notes</div>
-    <div id="notesList"></div>
-    <textarea id="noteInput" rows="4" placeholder="Write your observations, questions, and insights..."></textarea>
-    <button class="save-btn" onclick="saveNote()">Save Note</button>
-  </div>
+  <button class="start-btn" id="startBtn" onclick="startStudy()" disabled>Choose a method to begin</button>
+</div>
 
-  <!-- AI -->
-  <div class="card">
-    <div class="ai-header">
-      <div class="card-label" style="margin-bottom:0;">✨ AI Insight</div>
-      <button class="ai-btn" id="aiBtn" onclick="getInsight()">Get Insight</button>
+<!-- ═══════════════════════════════════════════ SESSION ═══ -->
+<div id="vSession" class="view">
+  <button class="back-btn" onclick="goHome()">← Start Over</button>
+
+  <div class="session-header">
+    <div class="session-passage" id="sessPassage"></div>
+    <div class="session-method" id="sessMethod"></div>
+    <div class="session-progress">
+      <div class="progress-label"><span id="stepLabel"></span><span id="stepFraction"></span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
     </div>
-    <div id="aiResult"><div class="ai-placeholder">Tap "Get Insight" for historical context, cross-references & application.</div></div>
   </div>
 
-  <!-- Log to calendar -->
-  <div class="card" style="text-align:center;">
-    <div class="card-label" style="text-align:center;">📅 Log to Calendar</div>
-    <p style="font-size:12px;color:#9ca3af;margin-bottom:12px;">Mark today as a Deep Study day on the homepage calendar.</p>
-    <button onclick="logToCalendar()" style="padding:10px 24px;background:#4d7c0f;border:none;border-radius:10px;color:white;font-size:13px;font-weight:700;cursor:pointer;">Log Today ✓</button>
+  <div id="stepContainer"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════ REVIEW ═══ -->
+<div id="vReview" class="view">
+  <button class="back-btn" onclick="goSession()">← Back to Study</button>
+  <div class="header" style="margin-bottom:16px;">
+    <div class="icon">✅</div>
+    <h1>Study Complete</h1>
+    <p id="reviewPassageLbl" style="color:#84cc16;font-weight:700;margin-top:4px;"></p>
+  </div>
+
+  <div id="reviewSteps"></div>
+
+  <div class="ai-section">
+    <div class="ai-section-label">✨ AI Study Response</div>
+    <p style="font-size:12px;color:#6b7280;margin:4px 0 14px;">Claude has read your notes and will respond to what you actually wrote — adding context, pushing deeper, and raising questions.</p>
+    <div id="aiResponse"><div class="ai-loading">Reading your study…</div></div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-save-study" onclick="saveStudy()">Save Study ✓</button>
+    <button class="btn-new-study" onclick="goHome()">New Study</button>
   </div>
 </div>
 
-<!-- HISTORY VIEW -->
-<div id="viewHistory" class="view">
-  <a class="back-btn" href="#" onclick="showStudy();return false;">← Deep Study</a>
-  <h2 style="font-size:18px;font-weight:900;margin-bottom:4px;">📝 Notes History</h2>
-  <p style="font-size:12px;color:#6b7280;margin-bottom:18px;" id="historySubtitle"></p>
-  <div id="historyList"></div>
+<!-- ═══════════════════════════════════════════ HISTORY ═══ -->
+<div id="vHistory" class="view">
+  <button class="back-btn" onclick="goHome()">← Deep Study</button>
+  <div class="header" style="margin-bottom:16px;">
+    <div class="icon">📝</div>
+    <h1>Past Studies</h1>
+    <p id="histSubtitle" style="color:#6b7280;"></p>
+  </div>
+  <div id="histList"></div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-  var STORAGE_KEY = 'deep-study-v1';
-  var CAL_KEY = 'bsh-calendar-v1';
-  var confirmingDelete = null;
-  var activeMethod = null;
+var BOOKS=["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
 
-  var BOOKS = ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
+var METHODS = {
+  soap:{
+    name:"SOAP", icon:"🧼", desc:"Scripture · Observation · Application · Prayer",
+    steps:[
+      {id:"scripture", name:"Scripture", title:"Write out the passage",
+       desc:"Copy out the verse or verses that stand out most to you from this chapter. Don't rush — the act of writing it out slows you down and forces you to actually read every word.",
+       hint:{label:"Why this works", text:"Writing Scripture by hand engages a different part of your brain than reading. You notice things you've skimmed over for years."},
+       prompts:["Which verse stopped you? Why that one?","Write it out word for word — even if you know it well.","Is there a word or phrase you don't fully understand?"]},
+      {id:"observation", name:"Observation", title:"What does it say?",
+       desc:"Look at the passage as carefully as you can. Don't interpret yet — just observe. What is actually there? Who, what, when, where, how?",
+       hint:{label:"The observer's rule", text:"Pretend you are a journalist, not a preacher. Just report what is on the page. Interpretation comes later."},
+       prompts:["Who is speaking? Who is the audience?","What repeated words or ideas do you notice?","What surprises you, confuses you, or seems out of place?","What is the mood or tone of the passage?"]},
+      {id:"application", name:"Application", title:"What does it mean for you?",
+       desc:"Now move from the page to your life. This is the most personal step — it's where study becomes transformation. Be honest and specific.",
+       hint:{label:"Be specific, not general", text:"'I should trust God more' is not application. 'I need to stop rehearsing my financial worries every morning and instead pray through them' is application."},
+       prompts:["What does this passage reveal about God's character?","Is there a specific sin it's calling you to turn from?","Is there a promise you need to hold onto?","What is one concrete thing you will do differently this week because of this?"]},
+      {id:"prayer", name:"Prayer", title:"Respond to God in prayer",
+       desc:"Write a prayer that responds directly to what you've studied. This isn't your normal prayer list — it's a conversation with God specifically about what He just showed you.",
+       hint:{label:"Let the passage shape the prayer", text:"Use the language of the passage in your prayer. If you studied Psalm 23, pray through the shepherd imagery. If you studied Romans 8, pray through 'no condemnation.'"},
+       prompts:["What do you want to thank God for from this passage?","What do you need to confess or surrender?","What do you need to ask for?","What do you want to declare or affirm about who God is?"]}
+    ]
+  },
+  inductive:{
+    name:"Inductive", icon:"🔍", desc:"Observation · Interpretation · Application",
+    steps:[
+      {id:"observation", name:"Observation", title:"What does it say?",
+       desc:"Read the passage multiple times. Mark repeated words, contrasts, comparisons, cause-and-effect, and lists. The goal is to squeeze every drop of information out of the text before you ask what it means.",
+       hint:{label:"The 5 W's + H", text:"Who? What? When? Where? Why? How? Answer as many as the text allows. You'll be surprised what you find."},
+       prompts:["What repeated words do you see? (circle them mentally)","What contrasts does the author draw? (but, however, yet, although)","What commands are given? What promises are made?","What is the overall flow or argument of the passage?","What words do you not fully understand?"]},
+      {id:"interpretation", name:"Interpretation", title:"What does it mean?",
+       desc:"Now ask what the author intended to communicate. Consider the context — what comes before and after? Who was the original audience? What would this have meant to them? Compare with other Scriptures.",
+       hint:{label:"The golden rule of interpretation", text:"When the plain sense makes sense, seek no other sense. Don't allegorize what was meant literally, and don't literalize what was meant as poetry or symbol."},
+       prompts:["What is the main point the author is making?","What did this passage mean to the original readers in their specific situation?","Does anything here connect to other passages you know?","Is there anything that seems confusing or hard to reconcile? Write it down honestly.","What does this passage reveal about who God is?"]},
+      {id:"application", name:"Application", title:"How do I respond?",
+       desc:"The study is only complete when it changes something. Application must be personal, practical, and measurable. Avoid the generic — get specific.",
+       hint:{label:"Four questions for application", text:"Is there a sin to confess? A promise to claim? A command to obey? An example to follow or avoid?"},
+       prompts:["What is the Holy Spirit pointing to in your life specifically?","What would it look like to obey this passage this week — in a concrete, visible way?","Who do you need to share this with?","What false belief does this passage correct in you?"]}
+    ]
+  },
+  lectio:{
+    name:"Lectio Divina", icon:"📖", desc:"Read · Meditate · Pray · Contemplate",
+    steps:[
+      {id:"lectio", name:"Lectio", title:"Read — slowly and attentively",
+       desc:"Read the passage out loud, slowly, at least twice. You're not looking for the main point or a lesson. You're listening for the word or phrase that seems to shimmer, that your attention keeps returning to.",
+       hint:{label:"What you're listening for", text:"Lectio Divina is less about analyzing the text and more about letting the text speak. You are the listener. Let one word or phrase rise to the surface."},
+       prompts:["Read the passage aloud twice.","What word, phrase, or image arrested your attention?","Don't analyze it yet — just notice it. Write it down."]},
+      {id:"meditatio", name:"Meditatio", title:"Meditate — chew on the word",
+       desc:"Take the word or phrase that stood out and turn it over in your mind. Repeat it. What feelings does it stir? What memories, questions, or images does it bring up? Let it speak into your actual life right now.",
+       hint:{label:"The ancient practice", text:"The Hebrew word for meditate (hagah) means to mutter or murmur — like quietly repeating something under your breath. Biblical meditation is not emptying the mind but filling it with one thing."},
+       prompts:["What does this word/phrase mean to you right now, today?","What does it bring up — a fear, a hope, a memory, a question?","How does it speak to something specific in your current life?","What is God saying to you through it?"]},
+      {id:"oratio", name:"Oratio", title:"Pray — respond to what you heard",
+       desc:"Now move from listening to responding. Pray honestly — not a prepared prayer, but a direct response to what the passage stirred in you. This is conversation, not performance.",
+       hint:{label:"Let the passage do the talking", text:"Your prayer should feel like a direct reply to what God just said to you through the word. It might be gratitude, confession, longing, or simply 'yes.'"},
+       prompts:["What do you want to say back to God about what you heard?","Is there something you need to confess, release, or surrender?","Is there something you want to ask for?","Write your prayer as honestly as you can."]},
+      {id:"contemplatio", name:"Contemplatio", title:"Contemplate — rest in God's presence",
+       desc:"Set down the words and simply be present to God. This is the hardest step for most people — we are trained to produce, not receive. Spend a few minutes in silence. Then write what, if anything, came.",
+       hint:{label:"You don't have to feel anything", text:"Contemplation is not about generating spiritual feelings. It is simply resting with God. Sometimes nothing seems to happen. That is still sacred time."},
+       prompts:["After a few minutes of silence, what (if anything) came to you?","What is the overall sense or impression you are left with?","What one word would you use to describe this encounter with the passage today?"]}
+    ]
+  },
+  swedish:{
+    name:"Swedish Method", icon:"🕯️", desc:"Question · God · Apply · Insight",
+    steps:[
+      {id:"question", name:"Question (?)", title:"What question does this raise?",
+       desc:"Read the passage and write down every genuine question it produces in you. Nothing is too basic, too skeptical, or too theological. Questions are the engine of real Bible study.",
+       hint:{label:"No question is off limits", text:"The Psalms are full of questions — some of them angry, some confused, some desperate. God is not fragile. Write your real questions."},
+       prompts:["What don't you understand?","What seems hard to reconcile with other things you believe?","What does this make you wonder about God, about yourself, about the world?","Is there a question this raises that you've been avoiding?"]},
+      {id:"upward", name:"Points Up (↑)", title:"What does this show about God?",
+       desc:"Write down everything the passage reveals about God's character, nature, ways, or actions. This is the heart of Bible study — the Bible is primarily a book about God, not about us.",
+       hint:{label:"Start with God", text:"Before you ask what the passage means for you, ask what it says about Him. His character is the anchor of everything else."},
+       prompts:["What attribute of God is on display here? (holiness, love, justice, patience, power, wisdom...)","What does God do in this passage — and what does that tell you about Him?","Is God portrayed differently here than you expected or assumed?","What would you miss about God if this passage wasn't in the Bible?"]},
+      {id:"arrow", name:"Points Right (→)", title:"What does this apply to your life?",
+       desc:"Draw a straight line from the passage to your actual life. What does this passage ask you to do, believe, or change? Make it as specific as possible — this week, this relationship, this situation.",
+       hint:{label:"The specificity test", text:"If your application could apply to literally any Christian in any situation, it's probably too vague. Get specific enough that only you could have written it."},
+       prompts:["What does this passage ask of you specifically?","What sin does it expose or call you away from?","What promise does it invite you to trust?","What relationship or situation does it speak directly into?"]},
+      {id:"insight", name:"Insight (💡)", title:"What new insight did you gain?",
+       desc:"Capture the one thing you didn't know or hadn't seen before this study — a connection, a nuance, a shift in understanding. This is what you'll remember.",
+       hint:{label:"Even small insights matter", text:"An insight doesn't have to be groundbreaking. 'I never noticed that word before' or 'I always misread this verse' is a genuine insight."},
+       prompts:["What is the single most significant thing you saw today that you hadn't seen before?","Did anything change about how you understand this passage, this book, or God?","Is there a connection to another part of Scripture that you noticed?","What will you still be thinking about tomorrow?"]}
+    ]
+  }
+};
 
-  var METHODS = [
-    { id:"soap",     icon:"🧼", name:"SOAP",          steps:["Scripture — Write out the passage","Observation — What do you notice?","Application — How does this apply to your life?","Prayer — Respond to God in prayer"] },
-    { id:"inductive",icon:"🔍", name:"Inductive",     steps:["Observation — What does it say?","Interpretation — What does it mean?","Application — How do I respond?"] },
-    { id:"lectio",   icon:"📖", name:"Lectio Divina", steps:["Lectio — Read slowly & attentively","Meditatio — Meditate on a word or phrase","Oratio — Pray the passage back to God","Contemplatio — Rest silently in God's presence"] },
-    { id:"swedish",  icon:"🕯️",name:"Swedish",       steps:["? — A question the passage raises","↑ — Something that points to God","→ — Something that applies to your life","💡 — A new insight you gained"] },
-  ];
+var STORAGE_KEY='deep-study-v2';
+var CAL_KEY='bsh-calendar-v1';
+var currentMethod=null, currentPassage='', currentStep=0, stepAnswers={}, aiText='';
 
-  // ── Init ──────────────────────────────────────────────────────────────────
+// ── INIT ──────────────────────────────────────────────────────────────────
+var sel=document.getElementById('bookSel');
+BOOKS.forEach(function(b){ var o=document.createElement('option'); o.value=b; o.textContent=b; sel.appendChild(o); });
 
-  // Populate books
-  var sel = document.getElementById('bookSelect');
-  BOOKS.forEach(function(b) {
-    var o = document.createElement('option');
-    o.value = b; o.textContent = b;
-    sel.appendChild(o);
+var mg=document.getElementById('methodGrid');
+Object.keys(METHODS).forEach(function(k){
+  var m=METHODS[k];
+  var btn=document.createElement('button');
+  btn.className='method-card'; btn.id='mc-'+k;
+  btn.onclick=function(){ selectMethod(k); };
+  btn.innerHTML='<div class="mc-icon">'+m.icon+'</div><div class="mc-name">'+m.name+'</div><div class="mc-desc">'+m.desc+'</div>';
+  mg.appendChild(btn);
+});
+updateHistCount();
+
+// ── NAVIGATION ───────────────────────────────────────────────────────────
+function showView(id){ ['vHome','vSession','vReview','vHistory'].forEach(function(v){ document.getElementById(v).classList.remove('active'); }); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+function goHome(){ currentMethod=null; currentStep=0; stepAnswers={}; aiText=''; Object.keys(METHODS).forEach(function(k){ document.getElementById('mc-'+k).classList.remove('active'); }); document.getElementById('startBtn').disabled=true; document.getElementById('startBtn').textContent='Choose a method to begin'; showView('vHome'); }
+function goSession(){ showView('vSession'); renderStep(); }
+function goHistory(){ renderHistory(); showView('vHistory'); }
+
+// ── METHOD SELECT ─────────────────────────────────────────────────────────
+function selectMethod(k){
+  currentMethod=k;
+  Object.keys(METHODS).forEach(function(m){ document.getElementById('mc-'+m).classList.remove('active'); });
+  document.getElementById('mc-'+k).classList.add('active');
+  document.getElementById('startBtn').disabled=false;
+  document.getElementById('startBtn').textContent='Begin '+METHODS[k].name+' Study →';
+}
+
+// ── START ─────────────────────────────────────────────────────────────────
+function startStudy(){
+  if(!currentMethod) return;
+  currentPassage=document.getElementById('bookSel').value+' '+document.getElementById('chapIn').value;
+  currentStep=0; stepAnswers={};
+  document.getElementById('sessPassage').textContent=currentPassage;
+  document.getElementById('sessMethod').textContent=METHODS[currentMethod].icon+' '+METHODS[currentMethod].name+' Method';
+  showView('vSession');
+  renderStep();
+}
+
+// ── RENDER STEP ───────────────────────────────────────────────────────────
+function renderStep(){
+  var m=METHODS[currentMethod], steps=m.steps, s=steps[currentStep], total=steps.length;
+  var pct=Math.round((currentStep/total)*100);
+  document.getElementById('stepLabel').textContent=s.name;
+  document.getElementById('stepFraction').textContent=(currentStep+1)+' of '+total;
+  document.getElementById('progressFill').style.width=pct+'%';
+
+  var saved=stepAnswers[s.id]||'';
+  var isLast=currentStep===total-1;
+
+  var html='<div class="step-card">'
+    +'<div class="step-badge"><span class="step-badge-num">Step '+(currentStep+1)+'</span><span class="step-badge-name">'+s.name+'</span></div>'
+    +'<div class="step-title">'+s.title+'</div>'
+    +'<div class="step-desc">'+s.desc+'</div>'
+    +'<div class="step-hint"><div class="step-hint-label">'+s.hint.label+'</div><div class="step-hint-text">'+s.hint.text+'</div></div>'
+    +'<div class="step-prompts">'+s.prompts.map(function(p){ return '<div class="prompt-item">'+p+'</div>'; }).join('')+'</div>'
+    +'<textarea id="stepTA" rows="6" placeholder="Write your response here…">'+escHtml(saved)+'</textarea>'
+    +'<div class="step-nav">'
+    +(currentStep>0?'<button class="btn-prev" onclick="prevStep()">← Back</button>':'')
+    +(isLast
+      ?'<button class="btn-finish" onclick="finishStudy()">Finish & Get AI Response →</button>'
+      :'<button class="btn-next" onclick="nextStep()">Next Step →</button>')
+    +'</div>'
+    +'</div>';
+  document.getElementById('stepContainer').innerHTML=html;
+  document.getElementById('progressFill').style.width=Math.round(((currentStep+1)/total)*100)+'%';
+}
+
+function saveCurrentAnswer(){
+  var ta=document.getElementById('stepTA');
+  if(ta) stepAnswers[METHODS[currentMethod].steps[currentStep].id]=ta.value;
+}
+function nextStep(){ saveCurrentAnswer(); currentStep++; renderStep(); window.scrollTo(0,0); }
+function prevStep(){ saveCurrentAnswer(); currentStep--; renderStep(); window.scrollTo(0,0); }
+
+// ── FINISH ────────────────────────────────────────────────────────────────
+function finishStudy(){
+  saveCurrentAnswer();
+  var m=METHODS[currentMethod];
+  // Render review
+  var rhtml=m.steps.map(function(s){
+    var ans=stepAnswers[s.id]||'';
+    return '<div class="review-step">'
+      +'<div class="review-step-label">'+s.name+' — '+s.title+'</div>'
+      +(ans?'<div class="review-step-text">'+escHtml(ans)+'</div>':'<div class="review-step-empty">Nothing written for this step.</div>')
+      +'</div>';
+  }).join('');
+  document.getElementById('reviewSteps').innerHTML=rhtml;
+  document.getElementById('reviewPassageLbl').textContent=currentPassage+' · '+m.name;
+  document.getElementById('aiResponse').innerHTML='<div class="ai-loading">Reading your study and preparing a response…</div>';
+  showView('vReview');
+  getAIResponse();
+}
+
+// ── AI RESPONSE ───────────────────────────────────────────────────────────
+function getAIResponse(){
+  var m=METHODS[currentMethod];
+  var studyText=m.steps.map(function(s){
+    var ans=stepAnswers[s.id]||'(nothing written)';
+    return s.name+' — '+s.title+':\n'+ans;
+  }).join('\n\n');
+
+  var prompt='A student just completed a '+m.name+' Bible study of '+currentPassage+'. Here is everything they wrote:\n\n'+studyText+'\n\nYou are a wise, warm Bible teacher. Respond directly to what they wrote — not generically. Your response should:\n1. Affirm something specific and genuine from their notes\n2. Add one piece of historical, cultural, or linguistic context that deepens what they observed\n3. Point out a connection to another part of Scripture they may not have considered\n4. Gently push back on or deepen something — ask a probing follow-up question based on their actual words\n5. End with one sentence of encouragement about their specific study\n\nFormat your response with clear sections using ### headers. Be specific to what they actually wrote. If they wrote very little for a step, encourage them to go back to it. Keep total response under 400 words.';
+
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    var text=(d.content&&d.content[0]&&d.content[0].text)||'Could not generate response.';
+    aiText=text;
+    document.getElementById('aiResponse').innerHTML='<div class="ai-response">'+formatAI(text)+'</div>';
+  })
+  .catch(function(){
+    document.getElementById('aiResponse').innerHTML='<div class="ai-loading">Could not connect. Your study is saved above.</div>';
   });
+}
 
-  // Render methods
-  var grid = document.getElementById('methodsGrid');
-  METHODS.forEach(function(m) {
-    var btn = document.createElement('button');
-    btn.className = 'method-btn';
-    btn.id = 'method-' + m.id;
-    btn.onclick = function() { selectMethod(m.id); };
-    btn.innerHTML = '<div class="method-icon">' + m.icon + '</div><div class="method-name">' + m.name + '</div>';
-    grid.appendChild(btn);
+function formatAI(text){
+  return text
+    .replace(/###\s*(.+)/g,'<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .split('\n\n').map(function(p){ return p.trim()?'<p>'+p.trim()+'</p>':''; }).join('');
+}
+
+// ── SAVE ──────────────────────────────────────────────────────────────────
+function saveStudy(){
+  var data=getData();
+  data.unshift({
+    passage:currentPassage,
+    method:currentMethod,
+    methodName:METHODS[currentMethod].name,
+    answers:Object.assign({},stepAnswers),
+    aiResponse:aiText,
+    date:new Date().toLocaleString()
   });
+  saveData(data);
+  // Log to calendar
+  try{
+    var cal=JSON.parse(localStorage.getItem(CAL_KEY)||'{}');
+    var n=new Date(), iso=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());
+    if(!cal[iso]) cal[iso]=[];
+    if(cal[iso].indexOf('study')===-1) cal[iso].push('study');
+    localStorage.setItem(CAL_KEY,JSON.stringify(cal));
+  }catch(e){}
+  updateHistCount();
+  showToast('Study saved ✓');
+  goHome();
+}
 
-  renderNotes();
-  updateNotesCount();
-
-  // ── Methods ───────────────────────────────────────────────────────────────
-
-  function selectMethod(id) {
-    activeMethod = activeMethod === id ? null : id;
-    METHODS.forEach(function(m) {
-      var btn = document.getElementById('method-' + m.id);
-      btn.classList.toggle('active', m.id === activeMethod);
-    });
-    var stepsEl = document.getElementById('methodSteps');
-    if (!activeMethod) { stepsEl.innerHTML = ''; return; }
-    var m = METHODS.find(function(x) { return x.id === activeMethod; });
-    stepsEl.innerHTML = '<div class="method-steps">' + m.steps.map(function(s, i) {
-      return '<div class="step"><div class="step-num">' + (i+1) + '</div><div class="step-text">' + s + '</div></div>';
-    }).join('') + '</div>';
+// ── HISTORY ───────────────────────────────────────────────────────────────
+function renderHistory(){
+  var data=getData();
+  document.getElementById('histSubtitle').textContent=data.length+' saved stud'+(data.length===1?'y':'ies');
+  if(!data.length){
+    document.getElementById('histList').innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div><p>No saved studies yet.</p><p style="margin-top:6px;font-size:12px;">Complete a study and save it — it will appear here.</p></div>';
+    return;
   }
-
-  // ── Storage ───────────────────────────────────────────────────────────────
-
-  function getData() {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch(e) { return []; }
-  }
-  function saveData(d) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch(e) {}
-  }
-
-  function getPassageKey() {
-    return document.getElementById('bookSelect').value + ' ' + document.getElementById('chapterInput').value;
-  }
-
-  // ── Notes ─────────────────────────────────────────────────────────────────
-
-  function renderNotes() {
-    var data = getData();
-    var passage = getPassageKey();
-    var passageNotes = data.filter(function(n) { return n.passage === passage; });
-    var html = '';
-    passageNotes.forEach(function(n) {
-      var globalIdx = data.indexOf(n);
-      html += '<div class="note-entry">'
-        + '<div class="note-text">' + escHtml(n.text) + '</div>'
-        + '<div class="note-meta"><span>' + n.date + '</span>'
-        + '<button class="note-delete" onclick="askDelete(' + globalIdx + ')">🗑</button></div>'
-        + (confirmingDelete === globalIdx
-          ? '<div class="confirm-delete"><span>Delete this note?</span>'
-            + '<button class="confirm-yes" onclick="doDelete(' + globalIdx + ')">Delete</button>'
-            + '<button class="confirm-no" onclick="cancelDelete()">Cancel</button></div>'
-          : '')
-        + '</div>';
-    });
-    document.getElementById('notesList').innerHTML = html;
-  }
-
-  function saveNote() {
-    var text = document.getElementById('noteInput').value.trim();
-    if (!text) return;
-    var data = getData();
-    data.unshift({ passage: getPassageKey(), text: text, date: new Date().toLocaleString(), method: activeMethod || null });
-    saveData(data);
-    document.getElementById('noteInput').value = '';
-    confirmingDelete = null;
-    renderNotes();
-    updateNotesCount();
-    showToast('Note saved ✓');
-  }
-
-  function askDelete(i)   { confirmingDelete = i; renderNotes(); }
-  function cancelDelete() { confirmingDelete = null; renderNotes(); }
-  function doDelete(i) {
-    var data = getData();
-    data.splice(i, 1);
-    saveData(data);
-    confirmingDelete = null;
-    renderNotes();
-    updateNotesCount();
-  }
-
-  function updateNotesCount() {
-    var count = getData().length;
-    document.getElementById('notesCount').textContent = count + ' note' + (count !== 1 ? 's' : '') + ' \u203a';
-  }
-
-  // Re-render notes when passage changes
-  document.getElementById('bookSelect').addEventListener('change', function() {
-    confirmingDelete = null;
-    renderNotes();
-    document.getElementById('aiResult').innerHTML = '<div class="ai-placeholder">Tap "Get Insight" for historical context, cross-references & application.</div>';
-    var btn = document.getElementById('aiBtn');
-    btn.style.display = 'inline-block'; btn.disabled = false; btn.textContent = 'Get Insight';
-  });
-  document.getElementById('chapterInput').addEventListener('change', function() {
-    confirmingDelete = null;
-    renderNotes();
-    document.getElementById('aiResult').innerHTML = '<div class="ai-placeholder">Tap "Get Insight" for historical context, cross-references & application.</div>';
-    var btn = document.getElementById('aiBtn');
-    btn.style.display = 'inline-block'; btn.disabled = false; btn.textContent = 'Get Insight';
-  });
-
-  // ── History ───────────────────────────────────────────────────────────────
-
-  function showStudy()   { document.getElementById('viewStudy').classList.add('active'); document.getElementById('viewHistory').classList.remove('active'); window.scrollTo(0,0); }
-  function showHistory() { renderHistory(); document.getElementById('viewHistory').classList.add('active'); document.getElementById('viewStudy').classList.remove('active'); window.scrollTo(0,0); }
-
-  function renderHistory() {
-    var data = getData();
-    document.getElementById('historySubtitle').textContent = data.length + ' note' + (data.length !== 1 ? 's' : '') + ' across all passages';
-    if (!data.length) {
-      document.getElementById('historyList').innerHTML = '<div class="empty-state"><div class="e-icon">✍️</div><p>No notes yet.</p><p style="margin-top:6px;">Study a passage and save a note — it will appear here.</p></div>';
-      return;
+  document.getElementById('histList').innerHTML=data.map(function(entry,i){
+    var preview='';
+    if(entry.answers){
+      var vals=Object.values(entry.answers).filter(function(v){ return v&&v.trim(); });
+      if(vals.length) preview=vals[0].substring(0,120)+(vals[0].length>120?'…':'');
     }
-    document.getElementById('historyList').innerHTML = data.map(function(n, i) {
-      return '<div class="history-entry">'
-        + '<div class="history-passage">' + escHtml(n.passage) + (n.method ? ' · ' + n.method.toUpperCase() : '') + '</div>'
-        + '<div class="history-note-text">' + escHtml(n.text) + '</div>'
-        + '<div class="history-note-date"><span>' + n.date + '</span>'
-        + '<button class="note-delete" onclick="deleteFromHistory(' + i + ')">🗑</button></div>'
-        + (confirmingDelete === ('h' + i)
-          ? '<div class="confirm-delete"><span>Delete this note?</span>'
-            + '<button class="confirm-yes" onclick="doDeleteHistory(' + i + ')">Delete</button>'
-            + '<button class="confirm-no" onclick="cancelDelete()">Cancel</button></div>'
-          : '')
-        + '</div>';
-    }).join('');
-  }
+    return '<div class="history-entry">'
+      +'<button class="he-delete" onclick="deleteStudy(event,'+i+')">🗑</button>'
+      +'<div class="he-passage">'+escHtml(entry.passage)+'</div>'
+      +'<div class="he-method">'+METHODS[entry.method].icon+' '+entry.methodName+'</div>'
+      +(preview?'<div class="he-preview">'+escHtml(preview)+'</div>':'')
+      +'<div class="he-date">'+entry.date+'</div>'
+      +'</div>';
+  }).join('');
+}
 
-  function deleteFromHistory(i) { confirmingDelete = 'h' + i; renderHistory(); }
-  function doDeleteHistory(i) {
-    var data = getData();
-    data.splice(i, 1);
-    saveData(data);
-    confirmingDelete = null;
-    renderHistory();
-    updateNotesCount();
-  }
+function deleteStudy(e,i){
+  e.stopPropagation();
+  if(!confirm('Delete this study?')) return;
+  var data=getData(); data.splice(i,1); saveData(data);
+  updateHistCount(); renderHistory();
+}
 
-  // ── AI Insight ────────────────────────────────────────────────────────────
+function updateHistCount(){
+  var n=getData().length;
+  document.getElementById('histCount').textContent=n+' saved stud'+(n===1?'y':'ies')+' ›';
+}
 
-  function getInsight() {
-    var passage = getPassageKey();
-    var method = activeMethod ? METHODS.find(function(m) { return m.id === activeMethod; }) : null;
-    var btn = document.getElementById('aiBtn');
-    btn.disabled = true; btn.textContent = 'Loading...';
-    document.getElementById('aiResult').innerHTML = '<div class="ai-placeholder">Thinking...</div>';
-
-    fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        messages: [{ role: 'user', content: 'You are a warm Bible teacher. The student is studying ' + passage + (method ? ' using the ' + method.name + ' method' : '') + '. Give 3–4 sentences of deeper insight: a cross-reference to another Scripture, a cultural or historical detail, and one personal application. Rich but accessible.' }]
-      })
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(d) {
-      var text = (d.content && d.content[0] && d.content[0].text) || 'Could not load insight.';
-      document.getElementById('aiResult').innerHTML = '<div class="ai-result">' + escHtml(text) + '</div>';
-      btn.style.display = 'none';
-    })
-    .catch(function() {
-      document.getElementById('aiResult').innerHTML = '<div class="ai-placeholder">Could not load. Please try again.</div>';
-      btn.disabled = false; btn.textContent = 'Try Again';
-    });
-  }
-
-  // ── Calendar ──────────────────────────────────────────────────────────────
-
-  function logToCalendar() {
-    try {
-      var cal = JSON.parse(localStorage.getItem(CAL_KEY) || '{}');
-      var t = new Date();
-      var iso = t.getFullYear() + '-' + (t.getMonth()+1<10?'0':'') + (t.getMonth()+1) + '-' + (t.getDate()<10?'0':'') + t.getDate();
-      if (!cal[iso]) cal[iso] = [];
-      if (cal[iso].indexOf('study') === -1) cal[iso].push('study');
-      localStorage.setItem(CAL_KEY, JSON.stringify(cal));
-      showToast('Logged to calendar ✓');
-    } catch(e) { showToast('Could not log to calendar'); }
-  }
-
-  // ── Helpers ───────────────────────────────────────────────────────────────
-
-  function escHtml(s) {
-    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-  function showToast(msg) {
-    var t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    setTimeout(function() { t.classList.remove('show'); }, 2200);
-  }
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function getData(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }catch(e){ return []; } }
+function saveData(d){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(d)); }catch(e){} }
+function pad(n){ return n<10?'0'+n:''+n; }
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2200); }
 </script>
 </body>
 </html>
